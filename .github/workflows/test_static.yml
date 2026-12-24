@@ -1,0 +1,55 @@
+name: Run Tests - Statically Linked rustls-ffi
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+    paths:
+      - rustle/**
+      - rustls-ffi/**
+      - test/**
+      - pixi.lock
+      - pixi.toml
+      - scripts/build_static_rustls.sh
+      - scripts/test_static.sh
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: Tests (${{ matrix.target }})
+    strategy:
+      matrix:
+        include:
+          - { target: linux-64, os: ubuntu-latest }
+          - { target: linux-aarch64, os: ubuntu-24.04-arm }
+      fail-fast: false
+
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+
+    defaults:
+      run:
+        shell: bash
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Pixi
+        uses: prefix-dev/setup-pixi@v0.8.10
+        with:
+          pixi-version: v0.77.1
+          cache: true
+
+      # The conda package has only the shared library, so build an archive of the same version with
+      # the cargo that GitHub's runners come with.
+      - name: Build static rustls-ffi
+        run: pixi run build_static
+
+      - name: Run tests with rustls-ffi linked statically
+        run: RUSTLS_STATIC_LIB=build/rustls-static/librustls_ffi.a pixi run tests_static

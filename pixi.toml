@@ -1,0 +1,80 @@
+[workspace]
+name = "rustle"
+version = "0.1.0"
+description = "Mojo rustls Bindings."
+authors = ["Mikhail Tavarez <miktavarez@gmail.com>"]
+channels = [
+    "https://conda.modular.com/max",
+    "https://forge.mojolang.org",
+    "conda-forge"
+]
+platforms = ["osx-arm64", "linux-64", "linux-aarch64"]
+license = "MIT"
+license-file = "LICENSE"
+readme = "README.md"
+homepage = "https://github.com/thatstoasty/mojo-rustls"
+repository = "https://github.com/thatstoasty/mojo-rustls"
+preview = ["pixi-build"]
+
+[tasks]
+# Builds scripts/run_tests.mojo and runs every test/test_*.mojo in parallel; extra arguments go to the runner (`pixi run tests -h`).
+tests = "mkdir -p build && mojo build -I test scripts/run_tests.mojo -o build/run_tests && ./build/run_tests"
+benchmarks = "mojo -D ASSERT=all -I . benchmarks/run.mojo --print-relative"
+examples = "mojo -I . examples/01_https_get.mojo"
+
+# Built rather than `mojo run`, which makes each `mojo build` it starts several times slower.
+test_readme_examples = "sh -c 'mkdir -p build && mojo build scripts/test_readme_examples.mojo -o build/test_readme_examples && ./build/test_readme_examples'"
+cabi_check = "python3 scripts/cabi_check.py"
+all_tests = [{ task = "tests" }, { task = "test_readme_examples" }, { task = "cabi_check" }]
+
+# Builds build/rustls-static/librustls_ffi.a from source. Needs cargo and a C compiler.
+build_static = "sh scripts/build_static_rustls.sh"
+# Links that archive instead of loading the shared library. Set RUSTLS_STATIC_LIB to its path.
+tests_static = "sh scripts/test_static.sh"
+
+# Linting and Formatting
+[feature.lint.tasks]
+lint_docs = "python3 scripts/lint_docs.py"
+check_imports = "python3 scripts/check_unused_imports.py"
+mojo_format = "mojo format rustle --line-length 120"
+sort_imports = "isort **/*.mojo -m 3 --line-length 120 --lines-after-imports 2 --trailing-comma"
+format = [{ task = "mojo_format" }, { task = "sort_imports" }]
+
+[package]
+name = { workspace = true }
+version = { workspace = true }
+description = { workspace = true }
+authors = { workspace = true }
+homepage = { workspace = true }
+license = { workspace = true }
+license-file = { workspace = true }
+readme = { workspace = true }
+repository = { workspace = true }
+publish = true
+
+[package.build]
+backend = { name = "pixi-build-mojo", version = ">=0.2.10.20261221", channels = ["https://prefix.dev/pixi-build-backends", "conda-forge"] }
+
+[dependencies]
+mojo = ">=1.3.0,<1.4.0"
+rustls-ffi = { path = "rustls-ffi" }
+
+[package.build-dependencies]
+mojo-compiler = ">=1.3.0,<1.4.0"
+rustls-ffi = { path = "rustls-ffi" }
+
+[package.host-dependencies]
+mojo-compiler = ">=1.3.0,<1.4.0"
+rustls-ffi = { path = "rustls-ffi" }
+
+[package.run-dependencies]
+mojo-compiler = ">=1.3.0,<1.4.0"
+# Minor releases of 0.x change function signatures, so the bindings only fit this one.
+rustls-ffi = { path = "rustls-ffi", version = ">=0.15.8,<0.16" }
+
+[feature.lint.dependencies]
+isort = ">=8.0.1,<9"
+
+[environments]
+default = { solve-group = "default" }
+lint = { features = ["lint"], solve-group = "default" }
