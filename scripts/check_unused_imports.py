@@ -168,6 +168,9 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     parser.add_argument("paths", nargs="*", default=DEFAULT_PATHS, help="Mojo files or directories to check.")
     args = parser.parse_args()
+    # A default directory may not exist yet. A path given by hand must.
+    if args.paths is DEFAULT_PATHS:
+        args.paths = [p for p in DEFAULT_PATHS if (ROOT / p).exists()]
 
     extension_modules, extended_types = extension_info(ROOT / "rustle")
     found = 0

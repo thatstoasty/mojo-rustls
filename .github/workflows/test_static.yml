@@ -1,16 +1,16 @@
-name: Run Tests - Statically Linked sqlite3
+name: Run Tests - Statically Linked rustls-ffi
 
 on:
   pull_request:
     types: [opened, synchronize, reopened, ready_for_review]
     paths:
       - rustle/**
+      - rustls-ffi/**
       - test/**
       - pixi.lock
       - pixi.toml
-      - scripts/build_static_sqlite.py
+      - scripts/build_static_rustls.sh
       - scripts/test_static.sh
-      - scripts/download_sqlite_amalgamation.py
 
 permissions:
   contents: read
@@ -46,12 +46,10 @@ jobs:
           pixi-version: v0.77.1
           cache: true
 
-      # conda-forge ships only the shared library, so build an archive from the amalgamation.
-      # Keep the version in step with the `sqlite` pin in pixi.lock.
-      - name: Build static libsqlite3
-        run: |
-          pixi run download_sqlite 3.55.0
-          pixi run build_static build/sqlite-amalgamation-3550000/sqlite3.c
+      # The conda package has only the shared library, so build an archive of the same version with
+      # the cargo that GitHub's runners come with.
+      - name: Build static rustls-ffi
+        run: pixi run build_static
 
-      - name: Run tests with sqlite linked statically
-        run: SQLITE_STATIC_LIB=build/sqlite-static/libsqlite3.a pixi run tests_static
+      - name: Run tests with rustls-ffi linked statically
+        run: RUSTLS_STATIC_LIB=build/rustls-static/librustls_ffi.a pixi run tests_static

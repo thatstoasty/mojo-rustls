@@ -5,6 +5,7 @@ on:
     types: [opened, synchronize, reopened, ready_for_review]
     paths:
       - rustle/**
+      - rustls-ffi/**
       - test/**
       - pixi.lock
       - pixi.toml
@@ -44,7 +45,7 @@ jobs:
           pixi-version: v0.77.1
           cache: true
 
-      - name: Check C ABI against sqlite3.h
+      - name: Check C ABI against rustls.h
         run: pixi run cabi_check
 
       - name: Run tests

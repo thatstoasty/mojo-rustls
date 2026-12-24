@@ -1,0 +1,67 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/prefix-dev/recipe-format/main/schema.json
+
+context:
+  version: "0.15.8"
+
+package:
+  name: rustls-ffi
+  version: ${{ version }}
+
+source:
+  url: https://github.com/rustls/rustls-ffi/archive/refs/tags/v${{ version }}.tar.gz
+  sha256: 1fb592d129feb66b0559291ec2d34efeda7d317b19eb4c20c8c3b31f1d9e53bd
+
+build:
+  number: 0
+  script:
+    # cargo-c installs the library, rustls.h and rustls.pc together.
+    # --locked builds the exact dependency versions upstream released with.
+    - cargo cinstall
+        --locked
+        --release
+        --package rustls-ffi
+        --library-type cdylib
+        --prefix "${PREFIX}"
+        --libdir lib
+
+requirements:
+  build:
+    - ${{ compiler('c') }}
+    - ${{ compiler('rust') }}
+    - cargo-c
+  run_exports:
+    # Minor releases of 0.x change function signatures.
+    - ${{ pin_subpackage('rustls-ffi', upper_bound='x.x') }}
+
+tests:
+  - package_contents:
+      include:
+        - rustls.h
+      lib:
+        - rustls
+      files:
+        - lib/pkgconfig/rustls.pc
+
+  # Load the library the way Mojo's FFI does, and check it is the expected build.
+  - script:
+      - pkg-config --exact-version=${{ version }} rustls
+      - python test_load.py ${{ version }}
+    files:
+      recipe:
+        - test_load.py
+    requirements:
+      run:
+        - pkg-config
+        - python
+
+about:
+  homepage: https://github.com/rustls/rustls-ffi
+  repository: https://github.com/rustls/rustls-ffi
+  documentation: https://ffi.rustls.dev
+  license: Apache-2.0 OR ISC OR MIT
+  license_file:
+    - LICENSE
+    - LICENSE-APACHE
+    - LICENSE-ISC
+    - LICENSE-MIT
+  summary: C bindings for the rustls TLS library

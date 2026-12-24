@@ -1,0 +1,24 @@
+# Builds the conda package for the rustls-ffi C library (librustls), which
+# conda-forge does not provide. What gets built is described in recipe.yaml.
+[workspace]
+name = "rustls-ffi"
+description = "Conda package for rustls-ffi, the C bindings for rustls."
+authors = ["Mikhail Tavarez <miktavarez@gmail.com>"]
+channels = ["conda-forge"]
+platforms = ["osx-arm64", "linux-64", "linux-aarch64"]
+homepage = "https://github.com/thatstoasty/mojo-rustls"
+repository = "https://github.com/thatstoasty/mojo-rustls"
+preview = ["pixi-build"]
+
+[tasks]
+# Writes the .conda file to output/.
+build = "pixi publish --path . --target-dir output --force"
+# Pixi runs only the recipe's package_contents test. This also runs the one that loads the library.
+test = { cmd = "sh -c 'for package in output/*.conda; do rattler-build test --package-file $package || exit 1; done'", depends-on = ["build"] }
+
+[dependencies]
+rattler-build = "*"
+
+# The name and version come from recipe.yaml.
+[package.build]
+backend = { name = "pixi-build-rattler-build", version = ">=0.4.9,<0.5", channels = ["https://prefix.dev/pixi-build-backends", "conda-forge"] }
