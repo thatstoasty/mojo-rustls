@@ -4,6 +4,64 @@
 [rustls-ffi](https://github.com/rustls/rustls-ffi). It covers both
 sides of TLS 1.2 and 1.3. The raw bindings, for anything the API leaves out, are in `rustle.rustls`.
 
+![Mojo Version](https://img.shields.io/badge/Mojo%F0%9F%94%A5-1.3.0-orange)
+![Build Status](https://github.com/thatstoasty/rustle/actions/workflows/build.yml/badge.svg)
+![Test Status](https://github.com/thatstoasty/rustle/actions/workflows/test.yml/badge.svg)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
+
+
+## Adding the `rustle` package to your project
+
+First, you'll need to enable the `pixi-build` preview by adding this to the `workspace` section of your `pixi.toml` file.
+
+```bash
+preview = ["pixi-build"]
+```
+
+Then, add `"https://prefix.dev/pixi-build-backends"` to the list of channels in your `pixi.toml` file. You can add it with:
+
+```bash
+pixi workspace channel add "https://prefix.dev/pixi-build-backends"
+```
+
+Next, ensure that Modular's `mojo-forge` Conda channel is included in your `Pixi` project's workspace channel list. You can add it with:
+
+```bash
+pixi workspace channel add "https://forge.mojolang.org"
+```
+
+### SOON: Installing it from `mojo-forge`
+
+Add `rustle` to your project's dependencies and install it from Modular's `mojo-forge` Conda channel with the following command:
+
+```bash
+pixi add rustle && pixi install
+```
+
+This will add `rustle` to your project's dependencies and install it along with its dependencies.
+
+### Building it from source
+
+There's two ways to build `rustle` from source: directly from the Git repository or by cloning the repository locally.
+
+#### Building from source: Git
+
+Run the following commands in your terminal:
+
+```bash
+pixi add rustle --git "https://github.com/thatstoasty/rustle.git" --tag "v0.1.0" && pixi install
+```
+
+#### Building from source: Local
+
+```bash
+# Clone the repository to your local machine
+git clone https://github.com/thatstoasty/rustle.git
+
+# Add the package to your project from the local path
+pixi add -s ./path/to/rustle && pixi install
+```
+
 ## Connecting to a server
 
 `connect` opens a TCP connection and completes the TLS handshake. The default `ClientConfig` trusts the certificates that
